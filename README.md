@@ -18,9 +18,9 @@ Sistem monitoring siswa SD dengan pengajuan izin daring, absensi harian, nilai, 
 
 ## Teknologi
 
-- **Backend**: Laravel 12, PHP 8.4
+- **Backend**: Laravel 13, PHP 8.3+
 - **Database**: MySQL (`db_anak`)
-- **Frontend**: Tailwind CSS (CDN), Google Fonts (Inter)
+- **Frontend**: Tailwind CSS v4 (Vite), Google Fonts (Inter)
 - **Auth**: Session-based + database session driver
 - **Notifikasi**: Mail + Database
 - **File Storage**: MySQL base64 (file bukti izin)
@@ -42,42 +42,45 @@ app/
 
 ## Role & Akun Demo
 
-Setelah `db:seed`, tersedia 4 akun:
+Setelah `db:seed`, tersedia akun demo:
 
 | Role | Email | Password |
 |------|-------|----------|
-| Guru | guru@sd.test | password |
-| Orang Tua | ortu1@sd.test | password |
-| Orang Tua | ortu2@sd.test | password |
-| Orang Tua | ortu3@sd.test | password |
+| Guru | guru@example.com | password |
+| Guru | guru2@example.com | password |
+| Orang Tua | ortu@example.com | password |
+| Orang Tua | ortu2@example.com | password |
 
 ## Instalasi
 
 ```bash
 # 1. Clone repositori
-git clone https://github.com/[user]/pemantauan-pendidikan-anak.git
+git clone https://github.com/2VIRDAUS2/pemantauan-pendidikan-anak.git
 cd pemantauan-pendidikan-anak
 
 # 2. Install dependency PHP
 composer install
 
-# 3. Copy & sesuaikan konfigurasi database
+# 3. Install dependency JS (Vite & Tailwind)
+npm install
+
+# 4. Copy & sesuaikan konfigurasi database
 cp .env.example .env
 # edit .env: atur DB_DATABASE, DB_USERNAME, DB_PASSWORD sesuai MySQL Anda
 
-# 4. Generate app key
+# 5. Generate app key
 php artisan key:generate
 
-# 5. Buat database MySQL (sesuai nama di .env)
+# 6. Buat database MySQL (sesuai nama di .env)
 mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS db_anak CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-# 6. Jalankan migrasi & seeder
+# 7. Jalankan migrasi & seeder
 php artisan migrate --seed
 
-# 7. Optimasi
+# 8. Optimasi
 php artisan optimize:clear
 
-# 8. Jalankan dev server
+# 9. Jalankan dev server
 php artisan serve
 ```
 
