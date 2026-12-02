@@ -51,7 +51,7 @@ class DashboardController extends Controller
                 'presensi_hari_ini' => $presensiHariIni,
                 'jadwal_hari_ini' => $jadwalHariIni,
                 'izin_pending' => $izinPending,
-                'rata_rata_nilai' => $siswa->rata_rata_nilai,
+                'jumlah_nilai' => $siswa->nilais->count(),
                 'rekap_bulan' => $rekapBulan,
             ];
         });

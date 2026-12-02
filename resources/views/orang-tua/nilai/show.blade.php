@@ -19,17 +19,17 @@
     </div>
 
     @php
-        $avg = $siswa->rata_rata_nilai;
-        $avgTextColor = $avg > 75 ? 'text-emerald-600' : ($avg > 60 ? 'text-yellow-600' : 'text-red-500');
+        $jumlahNilai = $nilai->count();
+        $totalMapel = $nilai->pluck('mata_pelajaran')->unique()->count();
     @endphp
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100 text-center">
             <p class="text-xs font-bold text-blue-500 uppercase tracking-wider">Total Mapel</p>
-            <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ $nilai->count() }}</p>
+            <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ $totalMapel }}</p>
         </div>
-        <div class="bg-gradient-to-br {{ $avg > 75 ? 'from-emerald-50 to-green-50 border-emerald-100' : ($avg > 60 ? 'from-yellow-50 to-amber-50 border-yellow-100' : 'from-red-50 to-rose-50 border-red-100') }} rounded-xl p-4 border text-center">
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rata-rata</p>
-            <p class="text-2xl font-extrabold {{ $avgTextColor }} mt-1">{{ number_format($avg, 1) }}</p>
+        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl p-4 border border-indigo-100 text-center">
+            <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Jumlah Penilaian</p>
+            <p class="text-2xl font-extrabold text-indigo-600 mt-1">{{ $jumlahNilai }}</p>
         </div>
         <div class="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-4 border border-emerald-100 text-center">
             <p class="text-xs font-bold text-emerald-500 uppercase tracking-wider">Hadir</p>
@@ -54,6 +54,8 @@
                     <thead><tr class="bg-gray-50 border-b border-gray-200">
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">No</th>
                         <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Mata Pelajaran</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Jenis</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Tanggal</th>
                         <th class="px-4 py-3 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Skor</th>
                     </tr></thead>
                     <tbody class="divide-y divide-gray-100">
@@ -65,18 +67,14 @@
                             <tr class="hover:bg-gray-50/50 transition">
                                 <td class="px-4 py-3 text-gray-400 font-medium">{{ $loop->iteration }}</td>
                                 <td class="px-4 py-3 font-semibold text-gray-700">{{ $item->mata_pelajaran }}</td>
+                                <td class="px-4 py-3 text-gray-500">{{ $item->jenis_penilaian?->label() ?? '-' }}</td>
+                                <td class="px-4 py-3 text-gray-500">{{ $item->tanggal_penilaian?->translatedFormat('d M Y') ?? '-' }}</td>
                                 <td class="px-4 py-3 text-right"><span class="inline-flex px-3 py-1 rounded-lg text-sm font-bold {{ $sc }}">{{ $skor }}</span></td>
                             </tr>
                         @empty
-                            <tr><td colspan="3" class="px-4 py-10 text-center"><span class="text-3xl">📭</span><p class="text-sm text-gray-400 mt-2 font-medium">Belum ada data nilai</p></td></tr>
+                            <tr><td colspan="5" class="px-4 py-10 text-center"><span class="text-3xl">📭</span><p class="text-sm text-gray-400 mt-2 font-medium">Belum ada data nilai</p></td></tr>
                         @endforelse
                     </tbody>
-                    @if($nilai->count() > 0)
-                    <tfoot><tr class="bg-gradient-to-r from-gray-50 to-gray-100 border-t-2 border-gray-200">
-                        <td colspan="2" class="px-4 py-3 text-sm font-bold text-gray-600">Rata-rata</td>
-                        <td class="px-4 py-3 text-right"><span class="inline-flex px-3 py-1 rounded-lg text-sm font-extrabold {{ $avgTextColor }} bg-gray-100">{{ number_format($avg, 1) }}</span></td>
-                    </tr></tfoot>
-                    @endif
                 </table>
             </div>
         </div>

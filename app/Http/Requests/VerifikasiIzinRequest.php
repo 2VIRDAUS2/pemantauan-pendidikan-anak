@@ -10,7 +10,9 @@ class VerifikasiIzinRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        return $user !== null && ($user->isGuru() || $user->isAdmin());
     }
 
     public function rules(): array

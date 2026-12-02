@@ -11,22 +11,16 @@
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <form method="GET" action="{{ route('guru.presensi.index') }}" class="flex flex-col sm:flex-row gap-4 items-end">
-            <div class="w-full sm:w-48">
-                <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1.5">Kelas</label>
-                <select name="kelas" id="kelas" onchange="this.form.submit()"
-                    class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
-                    @foreach($kelasList as $kelas)
-                        <option value="{{ $kelas }}" {{ $selectedKelas === $kelas ? 'selected' : '' }}>Kelas {{ $kelas }}</option>
-                    @endforeach
-                </select>
+        <form method="GET" action="{{ route('guru.presensi.index') }}" class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="w-full sm:w-56">
+                @include('guru.partials.pilih-kelas')
             </div>
             <div class="w-full sm:w-48">
                 <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal</label>
                 <input type="date" name="tanggal" id="tanggal" value="{{ $tanggal }}" onchange="this.form.submit()" max="{{ now()->toDateString() }}"
                     class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
             </div>
-            <div class="text-sm text-gray-400 flex items-center gap-2 py-2.5">
+            <div class="text-sm text-gray-400 flex items-center gap-2 py-2.5 sm:self-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>{{ $siswas->count() }} siswa</span>
             </div>
@@ -43,23 +37,14 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <span class="text-xl">📋</span>
-                        <h2 class="text-base font-bold text-white">Kelas {{ $selectedKelas }} &mdash; {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}</h2>
+                        <h2 class="text-base font-bold text-white">
+                            Kelas {{ $selectedKelas }}
+                            @if($angkatan !== null) &middot; Angkatan {{ $angkatan->tahun_angkatan }} @endif
+                            &mdash; {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
+                        </h2>
                     </div>
-                    @if($tanggal === now()->toDateString() || $tanggal < now()->toDateString())
-                    <button type="submit" class="px-5 py-2 bg-white/20 hover:bg-white/30 text-white text-sm font-semibold rounded-xl backdrop-blur-sm transition flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        Simpan Presensi
-                    </button>
-                    @endif
                 </div>
             </div>
-
-            @if(session('success'))
-            <div class="mx-6 mt-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-3">
-                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span class="text-sm font-medium">{{ session('success') }}</span>
-            </div>
-            @endif
 
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
