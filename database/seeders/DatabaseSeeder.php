@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\JenisPenilaian;
 use App\Models\JadwalPelajaran;
 use App\Models\Pengumuman;
 use App\Models\Siswa;
@@ -77,21 +78,26 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Nilai untuk Andi
+        // Nilai Andi & Maya untuk setiap mapel dan jenis penilaian
         $mapel = ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'IPA', 'IPS', 'PKN', 'PJOK', 'SBdP', 'Agama'];
-        foreach ($mapel as $m) {
-            $andi->nilais()->create([
-                'mata_pelajaran' => $m,
-                'skor' => fake()->randomFloat(2, 60, 100),
-            ]);
-        }
+        $tanggalPenilaian = [
+            JenisPenilaian::TUGAS->value => now()->subDays(10)->toDateString(),
+            JenisPenilaian::ULANGAN_HARIAN->value => now()->subDays(6)->toDateString(),
+            JenisPenilaian::UTS->value => now()->subDays(3)->toDateString(),
+            JenisPenilaian::UAS->value => now()->subDays(1)->toDateString(),
+        ];
 
-        // Nilai untuk Maya
-        foreach ($mapel as $m) {
-            $maya->nilais()->create([
-                'mata_pelajaran' => $m,
-                'skor' => fake()->randomFloat(2, 65, 100),
-            ]);
+        foreach ([$andi, $maya] as $siswa) {
+            foreach ($tanggalPenilaian as $jenis => $tanggal) {
+                foreach ($mapel as $m) {
+                    $siswa->nilais()->create([
+                        'mata_pelajaran' => $m,
+                        'jenis_penilaian' => $jenis,
+                        'tanggal_penilaian' => $tanggal,
+                        'skor' => fake()->randomFloat(2, 60, 100),
+                    ]);
+                }
+            }
         }
 
         // Jadwal Kelas 3

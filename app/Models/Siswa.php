@@ -14,6 +14,7 @@ class Siswa extends Model
 
     protected $fillable = [
         'orang_tua_id',
+        'kelas_id',
         'nisn',
         'nama_siswa',
         'kelas',
@@ -22,6 +23,11 @@ class Siswa extends Model
     public function orangTua(): BelongsTo
     {
         return $this->belongsTo(User::class, 'orang_tua_id');
+    }
+
+    public function kelasGroup(): BelongsTo
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
     }
 
     public function pengajuanIzins(): HasMany
@@ -42,13 +48,6 @@ class Siswa extends Model
     public function getPresensiHariIniAttribute(): ?Presensi
     {
         return $this->presensis()->whereDate('tanggal', now()->toDateString())->first();
-    }
-
-    public function getRataRataNilaiAttribute(): float
-    {
-        $avg = $this->nilais()->avg('skor');
-
-        return $avg ? round($avg, 2) : 0;
     }
 
     protected static function newFactory(): SiswaFactory

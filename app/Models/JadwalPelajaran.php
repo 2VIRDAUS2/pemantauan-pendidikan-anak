@@ -11,6 +11,7 @@ class JadwalPelajaran extends Model
     use HasFactory;
 
     protected $fillable = [
+        'kelas_id',
         'kelas',
         'hari',
         'jam_mulai',
@@ -19,9 +20,37 @@ class JadwalPelajaran extends Model
         'guru_id',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'kelas_id' => 'integer',
+            'guru_id' => 'integer',
+        ];
+    }
+
+    public function angkatan(): BelongsTo
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
     public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
+    }
+
+    /**
+     * Pengajar khusus bila diisi, jika kosong maka wali kelas angkatan.
+     */
+    public function getPengajarAttribute(): ?User
+    {
+        return $this->guru ?? $this->angkatan?->waliKelas;
+    }
+
+    public function getPengajarLabelAttribute(): string
+    {
+        $nama = $this->pengajar?->name ?? 'Belum ditentukan';
+
+        return $this->guru_id === null ? 'Wali Kelas: '.$nama : 'Pengajar: '.$nama;
     }
 
     public function scopeForKelas($query, string $kelas)

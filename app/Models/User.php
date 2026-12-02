@@ -45,6 +45,11 @@ class User extends Authenticatable
         return $this->role === Role::ORANG_TUA;
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::ADMIN;
+    }
+
     public function siswas(): HasMany
     {
         return $this->hasMany(Siswa::class, 'orang_tua_id');
