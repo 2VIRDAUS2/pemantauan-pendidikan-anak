@@ -5,10 +5,6 @@
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
     <div>
-        <a href="{{ route('orang-tua.pengajuan-izin.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-600 font-medium transition mb-4">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Kembali
-        </a>
         <h1 class="text-2xl font-bold text-gray-800">Ajukan Izin Baru</h1>
         <p class="text-sm text-gray-500 mt-1">Isi form berikut untuk mengajukan izin bagi anak Anda.</p>
     </div>

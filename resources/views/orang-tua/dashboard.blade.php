@@ -19,7 +19,7 @@
             $presensi = $data['presensi_hari_ini'];
             $jadwal = $data['jadwal_hari_ini'];
             $izinPending = $data['izin_pending'];
-            $rataNilai = $data['rata_rata_nilai'];
+            $jumlahNilai = $data['jumlah_nilai'];
             $rekap = $data['rekap_bulan'];
 
             $statusMap = [
@@ -30,17 +30,21 @@
             ];
             $st = $statusMap[$presensi->status ?? ''] ?? ['bg' => 'from-gray-400 to-gray-500', 'badge' => 'bg-gray-100 text-gray-500 border-gray-200', 'label' => 'Belum Absen', 'icon' => '⏳'];
 
-            $nilaiColor = $rataNilai > 75 ? 'text-emerald-600' : ($rataNilai > 60 ? 'text-yellow-600' : 'text-red-500');
-            $nilaiBar = $rataNilai > 75 ? 'from-emerald-400 to-green-500' : ($rataNilai > 60 ? 'from-yellow-400 to-amber-500' : 'from-red-400 to-rose-500');
         @endphp
 
         <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 overflow-hidden">
             <div class="bg-gradient-to-r {{ $st['bg'] }} px-6 py-5">
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl shadow-inner">🎓</div>
-                    <div>
-                        <h2 class="text-xl font-bold text-white">{{ $siswa->nama_siswa }}</h2>
-                        <p class="text-white/80 text-sm">Kelas {{ $siswa->kelas }} &bull; NISN: {{ $siswa->nisn }}</p>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl shadow-inner">🎓</div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white">{{ $siswa->nama_siswa }}</h2>
+                            <p class="text-white/80 text-sm">Kelas {{ $siswa->kelas }} &bull; NISN: {{ $siswa->nisn }}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('orang-tua.nilai.show', $siswa->id) }}" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg backdrop-blur-sm transition-colors">Lihat Nilai</a>
+                        <a href="{{ route('orang-tua.pengajuan-izin.create') }}" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg backdrop-blur-sm transition-colors">Ajukan Izin</a>
                     </div>
                 </div>
             </div>
@@ -55,12 +59,10 @@
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-100">
-                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rata-rata Nilai</p>
-                        <p class="text-2xl font-extrabold {{ $nilaiColor }} mt-1">{{ number_format($rataNilai, 1) }}</p>
-                        <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r {{ $nilaiBar }} rounded-full" style="width: {{ min($rataNilai, 100) }}%"></div>
-                        </div>
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl p-4 border border-indigo-100">
+                        <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Jumlah Penilaian</p>
+                        <p class="text-2xl font-extrabold text-indigo-600 mt-1">{{ $jumlahNilai }}</p>
+                        <p class="text-xs text-indigo-400 mt-1">Tercatat untuk anak Anda</p>
                     </div>
                     <div class="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-4 border border-yellow-100">
                         <p class="text-xs font-bold text-yellow-500 uppercase tracking-wider">Izin Pending</p>
@@ -95,7 +97,7 @@
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-sm font-semibold text-gray-700 truncate">{{ $j->mata_pelajaran }}</p>
-                                <p class="text-xs text-gray-400">{{ $j->guru->name }}</p>
+                                <p class="text-xs text-gray-400">{{ $j->pengajar_label }}</p>
                             </div>
                         </div>
                         @endforeach

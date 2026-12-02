@@ -105,24 +105,10 @@
                             <p class="text-xs text-gray-500">{{ $izin->tanggal_izin->format('d M Y') }} &middot; {{ $izin->alasan }}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <form method="POST" action="{{ route('guru.verifikasi-izin.update', $izin) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="approved">
-                            <button type="submit" class="px-3 py-1.5 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-lg hover:bg-emerald-100 transition-colors">
-                                Setujui
-                            </button>
-                        </form>
-                        <form method="POST" action="{{ route('guru.verifikasi-izin.update', $izin) }}">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status" value="rejected">
-                            <button type="submit" class="px-3 py-1.5 bg-red-50 text-red-600 text-xs font-semibold rounded-lg hover:bg-red-100 transition-colors">
-                                Tolak
-                            </button>
-                        </form>
-                    </div>
+                    <a href="{{ route('guru.verifikasi-izin.index') }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-600 text-xs font-semibold rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap">
+                        Verifikasi
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
                 </div>
                 @empty
                 <div class="text-center py-8">
@@ -148,12 +134,12 @@
                         </div>
                         <div>
                             <p class="text-sm font-semibold text-gray-900">{{ $siswa->nama_siswa }}</p>
-                            <p class="text-xs text-gray-500">Kelas {{ $siswa->kelas }} &middot; {{ $siswa->nilais_count }} nilai tercatat</p>
+                            <p class="text-xs text-gray-500">Kelas {{ $siswa->kelas }}</p>
                         </div>
                     </div>
                     <div class="text-right">
-                        <p class="text-lg font-bold text-gray-900">{{ $siswa->rata_rata_nilai }}</p>
-                        <p class="text-xs text-gray-400">Rata-rata</p>
+                        <p class="text-lg font-bold text-gray-900">{{ $siswa->nilais_count }}</p>
+                        <p class="text-xs text-gray-400">Penilaian tercatat</p>
                     </div>
                 </div>
                 @empty
@@ -167,8 +153,8 @@
             </div>
         </div>
 
-        <div class="space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex flex-col gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 order-2">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Pengumuman</h2>
 
                 @forelse($pengumumans as $p)
@@ -182,7 +168,7 @@
                 @endforelse
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 order-1">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Aksi Cepat</h2>
                 <div class="space-y-3">
                     <a href="{{ route('guru.presensi.index') }}" class="flex items-center gap-3 p-3 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition-colors group">

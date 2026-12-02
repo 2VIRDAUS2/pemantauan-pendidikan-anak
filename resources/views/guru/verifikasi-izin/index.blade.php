@@ -1,23 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Verifikasi Izin')
+@section('title', 'Perizinan')
 
 @section('content')
 <div class="space-y-6">
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Verifikasi Pengajuan Izin</h1>
-        <p class="text-gray-500 mt-1">Tinjau dan verifikasi pengajuan izin siswa yang masuk.</p>
+        <h1 class="text-2xl font-bold text-gray-900">Perizinan Siswa</h1>
+        <p class="text-gray-500 mt-1">Pilih kelas, lalu tinjau pengajuan izin siswa pada angkatan tersebut.</p>
     </div>
 
-    @if(session('success'))
-    <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-3">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span class="text-sm font-medium">{{ session('success') }}</span>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <form method="GET" action="{{ route('guru.verifikasi-izin.index') }}" class="flex flex-col sm:flex-row gap-4 items-start">
+            <div class="w-full sm:w-56">
+                @include('guru.partials.pilih-kelas')
+            </div>
+            <div class="text-sm text-gray-400 flex items-center gap-2 py-2.5 sm:self-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>{{ $data->count() }} pengajuan menunggu</span>
+            </div>
+        </form>
     </div>
-    @endif
 
     @forelse($data as $pengajuan)
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
@@ -29,7 +32,10 @@
                 </div>
                 <div>
                     <p class="font-semibold text-gray-900">{{ $pengajuan->siswa->nama_siswa }}</p>
-                    <p class="text-sm text-gray-500">Kelas {{ $pengajuan->siswa->kelas }}</p>
+                    <p class="text-sm text-gray-500">
+                        Kelas {{ $pengajuan->siswa->kelas }}
+                        @if($angkatan !== null) &middot; Angkatan {{ $angkatan->tahun_angkatan }} @endif
+                    </p>
                 </div>
             </div>
 
@@ -65,7 +71,18 @@
                 @endif
             </div>
 
-            <div class="flex sm:flex-col gap-3 sm:items-end flex-shrink-0">
+            <div class="flex sm:flex-col gap-4 sm:gap-3 sm:items-end flex-shrink-0">
+                <form method="POST" action="{{ route('guru.verifikasi-izin.update', $pengajuan) }}" onsubmit="return confirm('Tolak pengajuan izin {{ $pengajuan->siswa->nama_siswa }}?')">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="status" value="rejected">
+                    <button type="submit" class="w-full px-5 py-2.5 bg-red-50 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-100 transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Tolak
+                    </button>
+                </form>
                 <form method="POST" action="{{ route('guru.verifikasi-izin.update', $pengajuan) }}">
                     @csrf
                     @method('PATCH')
@@ -75,17 +92,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                         </svg>
                         Setujui
-                    </button>
-                </form>
-                <form method="POST" action="{{ route('guru.verifikasi-izin.update', $pengajuan) }}">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="rejected">
-                    <button type="submit" class="w-full px-5 py-2.5 bg-red-50 text-red-600 text-sm font-semibold rounded-xl hover:bg-red-100 transition-colors flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                        Tolak
                     </button>
                 </form>
             </div>

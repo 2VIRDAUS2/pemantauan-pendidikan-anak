@@ -21,7 +21,7 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         .bg-animated {
-            background: white;rgb(153, 161, 171)
+            background: linear-gradient(-45deg, #ffffff, #f8fafc, #eef2ff, #f5f3ff);
             background-size: 400% 400%;
             animation: gradientShift 15s ease infinite;
         }
@@ -59,7 +59,7 @@
                      <img src="{{ asset('images/twh.png') }}" alt="Logo Pemantauan Pendidikan" class="w-full h-full object-contain">
                 </div>
                 <h1 class="text-3xl font-extrabold text-black mb-2 drop-shadow-lg">Pemantauan Pendidikan</h1>
-                <p class="text-blue-200 text-sm font-medium">Sistem Monitoring Pendidikan Anak SD</p>
+                <p class="text-gray-500 text-sm font-medium">Sistem Monitoring Pendidikan Anak SD</p>
             </div>
 
             {{-- Login Card --}}
@@ -153,7 +153,7 @@
             </div>
 
             {{-- Footer --}}
-            <p class="text-center text-blue-300/60 text-xs mt-6">
+            <p class="text-center text-gray-400 text-xs mt-6">
                 &copy; {{ date('Y') }} Sistem Pemantauan Pendidikan Anak
             </p>
         </div>
