@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MataPelajaran;
+use App\Enums\Role;
+use App\Http\Requests\StoreJadwalRequest;
 use App\Models\JadwalPelajaran;
-use App\Models\Siswa;
+use App\Models\Kelas;
+use App\Models\User;
 use App\Services\JadwalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,39 +21,46 @@ class JadwalController extends Controller
 
     public function index(Request $request): View
     {
-        $user = $request->user();
-        $kelasList = Siswa::select('kelas')->distinct()->pluck('kelas')->sort()->values();
+        $kelasList = Kelas::aktif()->orderBy('tingkat')->get();
 
-        $selectedKelas = $request->get('kelas', $kelasList->first() ?? '1');
-        $jadwals = $this->jadwalService->getByKelas($selectedKelas);
+        $selectedKelas = $request->query('kelas');
+        if (! $kelasList->contains(fn (Kelas $item): bool => (string) $item->tingkat === (string) $selectedKelas)) {
+            $selectedKelas = (string) ($kelasList->first()?->tingkat ?? '');
+        }
+
+        $angkatan = $kelasList->first(
+            fn (Kelas $item): bool => (string) $item->tingkat === (string) $selectedKelas
+        );
+
+        $jadwals = $this->jadwalService->getByKelas($angkatan);
         $hariList = $this->jadwalService->getHariList();
+        $mapelList = MataPelajaran::values();
+        $guruList = User::where('role', Role::GURU)->orderBy('name')->pluck('name', 'id');
 
-        return view('shared.jadwal.index', compact('jadwals', 'selectedKelas', 'kelasList', 'hariList'));
+        return view('shared.jadwal.index', compact(
+            'kelasList',
+            'selectedKelas',
+            'angkatan',
+            'jadwals',
+            'hariList',
+            'mapelList',
+            'guruList'
+        ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreJadwalRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'kelas' => 'required|string|max:10',
-            'hari' => 'required|string|in:Senin,Selasa,Rabu,Kamis,Jumat',
-            'jam_mulai' => 'required|string|max:5',
-            'jam_selesai' => 'required|string|max:5',
-            'mata_pelajaran' => 'required|string|max:100',
-        ]);
-
-        $validated['guru_id'] = $request->user()->id;
-
-        $this->jadwalService->store($validated);
+        $jadwal = $this->jadwalService->store($request->validated());
 
         return redirect()
-            ->route('jadwal.index', ['kelas' => $validated['kelas']])
+            ->route('jadwal.index', ['kelas' => $jadwal->kelas])
             ->with('success', 'Jadwal pelajaran berhasil ditambahkan.');
     }
 
     public function destroy(JadwalPelajaran $jadwal): RedirectResponse
     {
         $kelas = $jadwal->kelas;
-        $jadwal->delete();
+        $this->jadwalService->delete($jadwal);
 
         return redirect()
             ->route('jadwal.index', ['kelas' => $kelas])

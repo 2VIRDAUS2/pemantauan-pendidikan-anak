@@ -17,6 +17,8 @@ class PengajuanIzinController extends Controller
 
     public function index(Request $request): View
     {
+        $this->pastikanOrangTua($request);
+
         $data = $this->izinService->getIzinByOrangTua($request->user());
 
         return view('orang-tua.pengajuan-izin.index', compact('data'));
@@ -24,6 +26,8 @@ class PengajuanIzinController extends Controller
 
     public function create(Request $request): View
     {
+        $this->pastikanOrangTua($request);
+
         $siswas = $request->user()->siswas;
 
         return view('orang-tua.pengajuan-izin.create', compact('siswas'));
@@ -39,5 +43,10 @@ class PengajuanIzinController extends Controller
         return redirect()
             ->route('orang-tua.pengajuan-izin.index')
             ->with('success', 'Pengajuan izin berhasil dikirim.');
+    }
+
+    private function pastikanOrangTua(Request $request): void
+    {
+        abort_unless($request->user()?->isOrangTua(), 403, 'Hanya Orang Tua yang dapat mengajukan izin.');
     }
 }

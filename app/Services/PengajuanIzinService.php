@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\StatusPengajuan;
+use App\Models\Kelas;
 use App\Models\PengajuanIzin;
 use App\Models\Siswa;
 use App\Models\User;
@@ -53,12 +54,15 @@ class PengajuanIzinService
         return $pengajuan->fresh();
     }
 
-    public function getPendingVerifications(): Collection
+    public function getPendingVerifications(?Kelas $kelas = null): Collection
     {
-        return PengajuanIzin::with(['siswa.orangTua'])
-            ->pending()
-            ->latest()
-            ->get();
+        $query = PengajuanIzin::with(['siswa.orangTua'])->pending();
+
+        if ($kelas !== null) {
+            $query->whereHas('siswa', fn ($q) => $q->where('kelas_id', $kelas->id));
+        }
+
+        return $query->latest()->get();
     }
 
     public function getIzinBySiswa(Siswa $siswa): Collection

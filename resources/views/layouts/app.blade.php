@@ -29,19 +29,29 @@
 
 @php
     $role = auth()->check() ? auth()->user()->role->value : null;
+    $isAdmin = $role === 'admin';
     $isGuru = $role === 'guru';
     $isOrtu = $role === 'orang_tua';
 
     $menuItems = [];
-    if ($isGuru) {
+    if ($isAdmin) {
         $menuItems = [
-            ['route' => 'guru.dashboard', 'label' => 'Dashboard', 'icon' => ''],
+            ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => ''],
+            ['route' => 'admin.kelas.index', 'label' => 'Kelas / Angkatan', 'icon' => '', 'prefix' => ['admin.kelas', 'admin.guru']],
             ['route' => 'guru.presensi.index', 'label' => 'Absensi', 'icon' => ''],
-            ['route' => 'guru.verifikasi-izin.index', 'label' => 'Verifikasi Izin', 'icon' => ''],
+            ['route' => 'guru.verifikasi-izin.index', 'label' => 'Perizinan', 'icon' => ''],
             ['route' => 'guru.nilai.index', 'label' => 'Input Nilai', 'icon' => ''],
             ['route' => 'jadwal.index', 'label' => 'Jadwal Pelajaran', 'icon' => ''],
             ['route' => 'pengumuman.index', 'label' => 'Pengumuman', 'icon' => ''],
-            ['route' => 'profil.anak', 'label' => 'Data Anak', 'icon' => ''],
+        ];
+    } elseif ($isGuru) {
+        $menuItems = [
+            ['route' => 'guru.dashboard', 'label' => 'Dashboard', 'icon' => ''],
+            ['route' => 'guru.presensi.index', 'label' => 'Absensi', 'icon' => ''],
+            ['route' => 'guru.verifikasi-izin.index', 'label' => 'Perizinan', 'icon' => ''],
+            ['route' => 'guru.nilai.index', 'label' => 'Input Nilai', 'icon' => ''],
+            ['route' => 'jadwal.index', 'label' => 'Jadwal Pelajaran', 'icon' => ''],
+            ['route' => 'pengumuman.index', 'label' => 'Pengumuman', 'icon' => ''],
         ];
     } elseif ($isOrtu) {
         $menuItems = [
@@ -71,7 +81,7 @@
             <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
                 @foreach($menuItems as $item)
                 <a href="{{ route($item['route']) }}"
-                   class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-gray-600 @if(Route::currentRouteName() === $item['route']) active @endif">
+                   class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-gray-600 @php($currentRoute = (string) Route::currentRouteName()) @if($currentRoute === $item['route'] || collect((array) ($item['prefix'] ?? []))->contains(fn ($prefix) => str_starts_with($currentRoute, $prefix))) active @endif">
                     <span>{{ $item['icon'] }}</span>
                     <span>{{ $item['label'] }}</span>
                 </a>
@@ -89,10 +99,11 @@
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors" title="Keluar">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button type="submit" class="inline-flex items-center gap-2 px-3 py-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors" title="Keluar">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                             </svg>
+                            <span class="text-sm font-medium">Keluar</span>
                         </button>
                     </form>
                 </div>
@@ -103,15 +114,20 @@
     <div id="overlay" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
 
     <div class="flex-1 lg:ml-64">
-        <header class="sticky top-0 z-20 bg-black/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
+        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
             <div class="flex items-center justify-between px-4 sm:px-6 py-3">
                 <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
+                <div class="min-w-0 flex items-center gap-2 text-xs">
+                    <span class="hidden sm:inline text-gray-400">{{ auth()->user()->role->label() }}</span>
+                    <span class="hidden sm:inline text-gray-300">/</span>
+                    <span class="truncate font-medium text-gray-600">@yield('title')</span>
+                </div>
                 <div class="flex items-center gap-3 ml-auto">
-                    <span class="text-sm text-gray-400">{{ now()->translatedFormat('d M Y') }}</span>
+                    <span class="hidden sm:inline text-sm text-gray-400">{{ now()->translatedFormat('d M Y') }}</span>
                     <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-xs font-semibold sm:hidden">
                         {{ substr(auth()->user()->name, 0, 1) }}
                     </div>

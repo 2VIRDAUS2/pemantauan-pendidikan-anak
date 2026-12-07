@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JenisPenilaian;
 use Database\Factories\NilaiFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,12 +15,16 @@ class Nilai extends Model
     protected $fillable = [
         'siswa_id',
         'mata_pelajaran',
+        'jenis_penilaian',
+        'tanggal_penilaian',
         'skor',
     ];
 
     protected function casts(): array
     {
         return [
+            'jenis_penilaian' => JenisPenilaian::class,
+            'tanggal_penilaian' => 'date',
             'skor' => 'float',
         ];
     }

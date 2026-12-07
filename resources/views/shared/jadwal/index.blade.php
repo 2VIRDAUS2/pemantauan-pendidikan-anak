@@ -5,31 +5,120 @@
 @section('content')
 <div class="space-y-6">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">Jadwal Pelajaran</h1>
-            <p class="text-gray-500 mt-1">Lihat dan atur jadwal pelajaran per kelas.</p>
-        </div>
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Jadwal Pelajaran</h1>
+        <p class="text-gray-500 mt-1">
+            {{ auth()->user()->isAdmin()
+                ? 'Atur jadwal pelajaran per angkatan: kelas, mapel, hari, dan jam.'
+                : 'Lihat jadwal pelajaran yang telah diatur Admin.' }}
+        </p>
     </div>
 
     <div class="flex gap-2 overflow-x-auto pb-2">
-        @foreach($kelasList as $kelas)
-        <a href="{{ route('jadwal.index', ['kelas' => $kelas]) }}"
+        @forelse($kelasList as $kelas)
+        <a href="{{ route('jadwal.index', ['kelas' => $kelas->tingkat]) }}"
            class="px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all
-                  {{ $selectedKelas === $kelas
+                  {{ (string) $selectedKelas === (string) $kelas->tingkat
                      ? 'bg-indigo-500 text-white shadow-sm'
                      : 'bg-white text-gray-600 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600' }}">
-            Kelas {{ $kelas }}
+            Kelas {{ $kelas->tingkat }}
+            <span class="block text-[10px] font-medium mt-0.5 {{ (string) $selectedKelas === (string) $kelas->tingkat ? 'text-indigo-100' : 'text-gray-400' }}">
+                Angkatan {{ $kelas->tahun_angkatan }}
+            </span>
         </a>
-        @endforeach
+        @empty
+        <p class="text-sm text-gray-400 py-2">Belum ada angkatan aktif.</p>
+        @endforelse
     </div>
 
-    @if(session('success'))
-    <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-3">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-        <span class="text-sm font-medium">{{ session('success') }}</span>
+    @if($angkatan !== null)
+    <div class="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-3 text-xs text-indigo-700">
+        Menampilkan jadwal <strong>Kelas {{ $angkatan->tingkat }}</strong> &middot;
+        <strong>Angkatan {{ $angkatan->tahun_angkatan }}</strong> &middot;
+        Wali Kelas: {{ $angkatan->waliKelas?->name ?? 'Belum ditentukan' }}
+    </div>
+    @endif
+
+    @if(auth()->user()->isAdmin())
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900">Tambah Jadwal Baru</h2>
+        </div>
+
+        <form method="POST" action="{{ route('jadwal.store') }}" class="space-y-5">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <span class="block text-sm font-medium text-gray-700 mb-2">Kelas</span>
+                    <div class="w-full rounded-xl border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm text-gray-700">
+                        Kelas {{ $angkatan?->tingkat ?? $selectedKelas }} &middot; Angkatan {{ $angkatan?->tahun_angkatan ?? '-' }}
+                    </div>
+                    <input type="hidden" name="kelas" id="kelas" value="{{ $selectedKelas }}">
+                    <p class="text-xs text-gray-400 mt-1">Mengikuti kelas yang dipilih di atas.</p>
+                </div>
+                <div>
+                    <label for="hari" class="block text-sm font-medium text-gray-700 mb-2">Hari</label>
+                    <select name="hari" id="hari" required
+                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
+                        <option value="">Pilih Hari</option>
+                        @foreach($hariList as $hari)
+                        <option value="{{ $hari }}">{{ $hari }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="mata_pelajaran" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                    <select name="mata_pelajaran" id="mata_pelajaran" required
+                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
+                        <option value="">Pilih Mata Pelajaran</option>
+                        @foreach($mapelList as $mapel)
+                        <option value="{{ $mapel }}">{{ $mapel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="jam_mulai" class="block text-sm font-medium text-gray-700 mb-2">Jam Mulai</label>
+                    <input type="time" name="jam_mulai" id="jam_mulai" required
+                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
+                </div>
+                <div>
+                    <label for="jam_selesai" class="block text-sm font-medium text-gray-700 mb-2">Jam Selesai</label>
+                    <input type="time" name="jam_selesai" id="jam_selesai" required
+                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
+                </div>
+                <div>
+                    <label for="pengajar_id" class="block text-sm font-medium text-gray-700 mb-2">Pengajar (opsional)</label>
+                    <select name="pengajar_id" id="pengajar_id"
+                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
+                        <option value="">Wali Kelas (default)</option>
+                        @foreach($guruList as $id => $nama)
+                        <option value="{{ $id }}">{{ $nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <p class="text-xs text-gray-400">Kosongkan pengajar untuk mapel umum (diajar wali kelas). Untuk Agama, PJOK, atau mapel dengan guru sendiri, pilih pengajar khusus.</p>
+
+            @foreach(['kelas', 'hari', 'jam_mulai', 'jam_selesai', 'mata_pelajaran', 'pengajar_id'] as $field)
+            @error($field)
+                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
+            @enderror
+            @endforeach
+
+            <div>
+                <button type="submit" class="px-6 py-2.5 bg-indigo-500 text-white text-sm font-semibold rounded-xl hover:bg-indigo-600 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Tambah Jadwal
+                </button>
+            </div>
+        </form>
     </div>
     @endif
 
@@ -55,10 +144,10 @@
                     <div class="w-px h-10 bg-indigo-200 rounded flex-shrink-0"></div>
                     <div>
                         <p class="text-sm font-semibold text-gray-900">{{ $jadwal->mata_pelajaran }}</p>
-                        <p class="text-xs text-gray-500">{{ $jadwal->guru->name ?? '-' }}</p>
+                        <p class="text-xs text-gray-500">{{ $jadwal->pengajar_label }}</p>
                     </div>
                 </div>
-                @if(auth()->user()->isGuru())
+                @if(auth()->user()->isAdmin())
                 <form method="POST" action="{{ route('jadwal.destroy', $jadwal) }}" onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
                     @csrf
                     @method('DELETE')
@@ -82,83 +171,6 @@
         @endif
     </div>
     @endforeach
-
-    @if(auth()->user()->isGuru())
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                </svg>
-            </div>
-            <h2 class="text-lg font-semibold text-gray-900">Tambah Jadwal Baru</h2>
-        </div>
-
-        <form method="POST" action="{{ route('jadwal.store') }}">
-            @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div>
-                    <label for="kelas" class="block text-sm font-medium text-gray-700 mb-2">Kelas</label>
-                    <select name="kelas" id="kelas" required
-                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
-                        <option value="">Pilih Kelas</option>
-                        @foreach($kelasList as $kelas)
-                            <option value="{{ $kelas }}" {{ $selectedKelas === $kelas ? 'selected' : '' }}>Kelas {{ $kelas }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="hari" class="block text-sm font-medium text-gray-700 mb-2">Hari</label>
-                    <select name="hari" id="hari" required
-                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
-                        <option value="">Pilih Hari</option>
-                        @foreach($hariList as $hari)
-                            <option value="{{ $hari }}">{{ $hari }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="mata_pelajaran" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
-                    <input type="text" name="mata_pelajaran" id="mata_pelajaran" required placeholder="Contoh: Matematika"
-                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors placeholder:text-gray-400">
-                </div>
-                <div>
-                    <label for="jam_mulai" class="block text-sm font-medium text-gray-700 mb-2">Jam Mulai</label>
-                    <input type="time" name="jam_mulai" id="jam_mulai" required
-                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
-                </div>
-                <div>
-                    <label for="jam_selesai" class="block text-sm font-medium text-gray-700 mb-2">Jam Selesai</label>
-                    <input type="time" name="jam_selesai" id="jam_selesai" required
-                        class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
-                </div>
-                <div class="flex items-end">
-                    <button type="submit" class="w-full px-6 py-2.5 bg-indigo-500 text-white text-sm font-semibold rounded-xl hover:bg-indigo-600 transition-colors flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                        </svg>
-                        Tambah Jadwal
-                    </button>
-                </div>
-            </div>
-            @error('kelas')
-                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
-            @enderror
-            @error('hari')
-                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
-            @enderror
-            @error('mata_pelajaran')
-                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
-            @enderror
-            @error('jam_mulai')
-                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
-            @enderror
-            @error('jam_selesai')
-                <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
-            @enderror
-        </form>
-    </div>
-    @endif
 
 </div>
 @endsection

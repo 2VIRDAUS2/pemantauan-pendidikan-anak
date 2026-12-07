@@ -12,11 +12,8 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         @forelse($data as $siswa)
             @php
-                $avg = $siswa->rata_rata_nilai;
-                $avgColor = $avg > 75 ? 'from-emerald-400 to-green-500' : ($avg > 60 ? 'from-yellow-400 to-amber-500' : 'from-red-400 to-rose-500');
-                $avgTextColor = $avg > 75 ? 'text-emerald-600' : ($avg > 60 ? 'text-yellow-600' : 'text-red-500');
-                $avgLabel = $avg > 75 ? 'Sangat Baik' : ($avg > 60 ? 'Baik' : 'Perlu Ditingkatkan');
-                $avgBg = $avg > 75 ? 'bg-emerald-50 border-emerald-100' : ($avg > 60 ? 'bg-yellow-50 border-yellow-100' : 'bg-red-50 border-red-100');
+                $jumlahNilai = $siswa->nilais->count();
+                $terakhir = $siswa->nilais->sortByDesc('tanggal_penilaian')->first();
             @endphp
             <a href="{{ route('orang-tua.nilai.show', $siswa->id) }}" class="block group">
                 <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 overflow-hidden hover:shadow-xl hover:shadow-gray-300/50 transform hover:-translate-y-1 transition-all duration-300">
@@ -34,17 +31,20 @@
                     </div>
                     <div class="p-5">
                         <div class="flex items-center justify-between mb-3">
-                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Rata-rata Nilai</p>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $avgBg }} {{ $avgTextColor }} border">{{ $avgLabel }}</span>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jumlah Penilaian</p>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Lihat detail</span>
                         </div>
                         <div class="flex items-end gap-3">
-                            <span class="text-4xl font-extrabold {{ $avgTextColor }}">{{ number_format($avg, 1) }}</span>
-                            <span class="text-sm text-gray-400 mb-1">/ 100</span>
+                            <span class="text-4xl font-extrabold text-indigo-600">{{ $jumlahNilai }}</span>
+                            <span class="text-sm text-gray-400 mb-1">penilaian tercatat</span>
                         </div>
-                        <div class="mt-4 h-3 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r {{ $avgColor }} rounded-full transition-all duration-700 ease-out" style="width: {{ min($avg, 100) }}%"></div>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-3 text-center">Klik untuk melihat detail nilai dan presensi</p>
+                        <p class="text-xs text-gray-400 mt-4 text-center min-h-[2rem]">
+                            @if($terakhir)
+                                Terakhir: {{ $terakhir->jenis_penilaian?->label() ?? '-' }} &middot; {{ $terakhir->mata_pelajaran }} &middot; {{ $terakhir->tanggal_penilaian?->translatedFormat('d M Y') ?? '-' }}
+                            @else
+                                Belum ada penilaian tercatat
+                            @endif
+                        </p>
                     </div>
                 </div>
             </a>

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VerifikasiIzinRequest;
+use App\Models\Kelas;
 use App\Models\PengajuanIzin;
 use App\Services\PengajuanIzinService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class VerifikasiIzinController extends Controller
@@ -15,11 +17,27 @@ class VerifikasiIzinController extends Controller
         private readonly PengajuanIzinService $izinService,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $data = $this->izinService->getPendingVerifications();
+        $kelasList = Kelas::aktif()->orderBy('tingkat')->get();
 
-        return view('guru.verifikasi-izin.index', compact('data'));
+        $selectedKelas = $request->query('kelas');
+        if (! $kelasList->contains(fn (Kelas $item): bool => (string) $item->tingkat === (string) $selectedKelas)) {
+            $selectedKelas = (string) ($kelasList->first()?->tingkat ?? '');
+        }
+
+        $angkatan = $kelasList->first(
+            fn (Kelas $item): bool => (string) $item->tingkat === (string) $selectedKelas
+        );
+
+        $data = $this->izinService->getPendingVerifications($angkatan);
+
+        return view('guru.verifikasi-izin.index', compact(
+            'kelasList',
+            'selectedKelas',
+            'angkatan',
+            'data'
+        ));
     }
 
     public function update(
@@ -36,6 +54,6 @@ class VerifikasiIzinController extends Controller
 
         return redirect()
             ->route('guru.verifikasi-izin.index')
-            ->with('success', 'Pengajuan izin berhasil diverifikasi.');
+            ->with('success', 'Status pengajuan izin berhasil diperbarui.');
     }
 }

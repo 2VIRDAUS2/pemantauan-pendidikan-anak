@@ -123,4 +123,74 @@ class PengajuanIzinTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_admin_tidak_dapat_mengakses_pengajuan_izin(): void
+    {
+        $admin = User::factory()->admin()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($admin)
+            ->get(route('orang-tua.pengajuan-izin.index'))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get(route('orang-tua.pengajuan-izin.create'))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->post(route('orang-tua.pengajuan-izin.store'), [
+                'siswa_id' => $this->siswa->id,
+                'tanggal_izin' => now()->addDays(2)->format('Y-m-d'),
+                'alasan' => 'Admin mencoba mengajukan izin atas nama orang tua',
+                'file_bukti' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('pengajuan_izins', 0);
+    }
+
+    public function test_admin_dapat_mengonfirmasi_izin_dan_membuka_bukti(): void
+    {
+        $admin = User::factory()->admin()->create(['email_verified_at' => now()]);
+
+        $pengajuan = PengajuanIzin::factory()->create([
+            'siswa_id' => $this->siswa->id,
+            'status' => StatusPengajuan::PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('guru.verifikasi-izin.index'))
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->patch(route('guru.verifikasi-izin.update', $pengajuan), [
+                'status' => StatusPengajuan::APPROVED->value,
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(StatusPengajuan::APPROVED, $pengajuan->fresh()->status);
+        $this->assertSame($admin->id, $pengajuan->fresh()->verifikator_id);
+
+        $this->actingAs($admin)
+            ->get(route('bukti-izin.show', $pengajuan))
+            ->assertOk();
+    }
+
+    public function test_orang_tua_tidak_dapat_mengajukan_izin_untuk_siswa_orang_lain(): void
+    {
+        Storage::fake('s3');
+
+        $orangTuaLain = User::factory()->orangTua()->create(['email_verified_at' => now()]);
+        $siswaLain = Siswa::factory()->create(['orang_tua_id' => $orangTuaLain->id]);
+
+        $this->actingAs($this->orangTua)
+            ->post(route('orang-tua.pengajuan-izin.store'), [
+                'siswa_id' => $siswaLain->id,
+                'tanggal_izin' => now()->addDays(3)->format('Y-m-d'),
+                'alasan' => 'Mencoba mengajukan izin untuk siswa orang lain',
+                'file_bukti' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('siswa_id');
+
+        $this->assertDatabaseCount('pengajuan_izins', 0);
+    }
 }
