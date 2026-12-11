@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kelas;
 use App\Models\Pengumuman;
 use App\Services\PengumumanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PengumumanController extends Controller
@@ -16,22 +18,33 @@ class PengumumanController extends Controller
 
     public function index(Request $request): View
     {
-        if ($request->user()->isGuru()) {
+        $user = $request->user();
+        $kelasList = collect();
+
+        if ($user->isGuru() || $user->isAdmin()) {
+            // Guru dan Admin dapat mengelola seluruh pengumuman.
             $data = $this->pengumumanService->getAll();
+            $kelasList = Kelas::aktif()->orderBy('tingkat')->get();
         } else {
-            $kelas = $request->user()->siswas->first()?->kelas;
+            $kelas = $user->siswas->first()?->kelas;
             $data = $this->pengumumanService->getAktif($kelas);
         }
 
-        return view('shared.pengumuman.index', compact('data'));
+        return view('shared.pengumuman.index', compact('data', 'kelasList'));
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $targetKelas = Kelas::aktif()
+            ->orderBy('tingkat')
+            ->pluck('tingkat')
+            ->map(fn ($tingkat): string => (string) $tingkat)
+            ->all();
+
         $validated = $request->validate([
             'judul' => 'required|string|max:200',
             'isi' => 'required|string|max:2000',
-            'target_kelas' => 'nullable|string|max:10',
+            'target_kelas' => ['nullable', 'string', 'max:10', Rule::in($targetKelas)],
         ]);
 
         $this->pengumumanService->store($validated, $request->user());

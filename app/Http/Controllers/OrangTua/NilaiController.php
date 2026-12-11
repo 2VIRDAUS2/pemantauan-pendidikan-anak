@@ -5,7 +5,6 @@ namespace App\Http\Controllers\OrangTua;
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
 use App\Services\NilaiService;
-use App\Services\PresensiService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -13,7 +12,6 @@ class NilaiController extends Controller
 {
     public function __construct(
         private readonly NilaiService $nilaiService,
-        private readonly PresensiService $presensiService,
     ) {}
 
     public function index(Request $request): View
@@ -27,10 +25,21 @@ class NilaiController extends Controller
     {
         $this->authorizeSiswaAccess($request->user(), $siswa);
 
-        $nilai = $this->nilaiService->getBySiswa($siswa);
-        $presensi = $this->presensiService->getBySiswa($siswa);
+        $semuaNilai = $this->nilaiService->getBySiswa($siswa);
+        $mapelList = $semuaNilai->pluck('mata_pelajaran')->unique()->sort()->values();
+        $selectedMapel = (string) $request->query('mapel', '');
 
-        return view('orang-tua.nilai.show', compact('siswa', 'nilai', 'presensi'));
+        $nilai = $selectedMapel !== ''
+            ? $semuaNilai->where('mata_pelajaran', $selectedMapel)->values()
+            : $semuaNilai;
+
+        return view('orang-tua.nilai.show', compact(
+            'siswa',
+            'nilai',
+            'semuaNilai',
+            'mapelList',
+            'selectedMapel'
+        ));
     }
 
     private function authorizeSiswaAccess($user, Siswa $siswa): void

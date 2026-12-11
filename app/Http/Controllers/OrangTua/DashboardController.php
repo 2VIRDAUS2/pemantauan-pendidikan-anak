@@ -31,7 +31,8 @@ class DashboardController extends Controller
                 ->whereDate('tanggal', now()->toDateString())
                 ->first();
 
-            $jadwalHariIni = $this->jadwalService->getByKelas($siswa->kelas)
+            $jadwalHariIni = $this->jadwalService
+                ->getByKelas($siswa->kelasGroup ?? $siswa->kelas)
                 ->get($hariIni);
 
             $izinPending = $siswa->pengajuanIzins()

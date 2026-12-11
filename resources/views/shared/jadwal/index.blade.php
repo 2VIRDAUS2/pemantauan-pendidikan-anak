@@ -8,9 +8,13 @@
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Jadwal Pelajaran</h1>
         <p class="text-gray-500 mt-1">
-            {{ auth()->user()->isAdmin()
-                ? 'Atur jadwal pelajaran per angkatan: kelas, mapel, hari, dan jam.'
-                : 'Lihat jadwal pelajaran yang telah diatur Admin.' }}
+            @if(auth()->user()->isAdmin())
+                Atur jadwal pelajaran per angkatan: kelas, mapel, hari, dan jam.
+            @elseif(auth()->user()->isGuru())
+                Lihat jadwal pelajaran yang telah diatur Admin.
+            @else
+                Jadwal pelajaran untuk anak Anda.
+            @endif
         </p>
     </div>
 
@@ -23,11 +27,13 @@
                      : 'bg-white text-gray-600 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600' }}">
             Kelas {{ $kelas->tingkat }}
             <span class="block text-[10px] font-medium mt-0.5 {{ (string) $selectedKelas === (string) $kelas->tingkat ? 'text-indigo-100' : 'text-gray-400' }}">
-                Angkatan {{ $kelas->tahun_angkatan }}
+                Angkatan {{ $kelas->tahun_angkatan }}{{ $kelas->isLulus() ? ' · Lulus (Arsip)' : '' }}
             </span>
         </a>
         @empty
-        <p class="text-sm text-gray-400 py-2">Belum ada angkatan aktif.</p>
+        <p class="text-sm text-gray-400 py-2">
+            {{ auth()->user()->isOrangTua() ? 'Belum ada data kelas untuk anak Anda.' : 'Belum ada angkatan aktif.' }}
+        </p>
         @endforelse
     </div>
 
@@ -36,6 +42,12 @@
         Menampilkan jadwal <strong>Kelas {{ $angkatan->tingkat }}</strong> &middot;
         <strong>Angkatan {{ $angkatan->tahun_angkatan }}</strong> &middot;
         Wali Kelas: {{ $angkatan->waliKelas?->name ?? 'Belum ditentukan' }}
+        @if(auth()->user()->isOrangTua())
+            &middot; Untuk: <strong>{{ $anakPerKelas->get($angkatan->id, '-') }}</strong>
+        @endif
+        @if($angkatan->isLulus())
+            &middot; <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200 font-semibold">Arsip · Lulus</span>
+        @endif
     </div>
     @endif
 

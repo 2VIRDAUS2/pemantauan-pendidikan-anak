@@ -31,6 +31,17 @@ class PresensiService
         })->with('siswa')->orderByDesc('tanggal')->get();
     }
 
+    /**
+     * Daftar anak milik Orang Tua beserta riwayat presensinya.
+     */
+    public function getSiswaByOrangTua(User $orangTua): Collection
+    {
+        return Siswa::where('orang_tua_id', $orangTua->id)
+            ->with('presensis')
+            ->orderBy('nama_siswa')
+            ->get();
+    }
+
     public function initializeDailyAttendance(Siswa $siswa, \DateTimeInterface $date): Presensi
     {
         return $siswa->presensis()->firstOrCreate(

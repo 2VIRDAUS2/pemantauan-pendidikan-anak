@@ -44,6 +44,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <a href="{{ route('orang-tua.nilai.show', $siswa->id) }}" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg backdrop-blur-sm transition-colors">Lihat Nilai</a>
+                        <a href="{{ route('orang-tua.presensi.show', $siswa->id) }}" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg backdrop-blur-sm transition-colors">Lihat Presensi</a>
                         <a href="{{ route('orang-tua.pengajuan-izin.create') }}" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-lg backdrop-blur-sm transition-colors">Ajukan Izin</a>
                     </div>
                 </div>
@@ -79,9 +80,9 @@
                         </div>
                     </div>
                     <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
-                        <p class="text-xs font-bold text-blue-500 uppercase tracking-wider">Total Hadir</p>
-                        <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ ($rekap['hadir'] ?? 0) + ($rekap['izin'] ?? 0) + ($rekap['sakit'] ?? 0) }}</p>
-                        <p class="text-xs text-blue-400 mt-1">hari aktif bulan ini</p>
+                        <p class="text-xs font-bold text-blue-500 uppercase tracking-wider">Hadir Bulan Ini</p>
+                        <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ $rekap['hadir'] ?? 0 }}</p>
+                        <p class="text-xs text-blue-400 mt-1">hari hadir tercatat</p>
                     </div>
                 </div>
 

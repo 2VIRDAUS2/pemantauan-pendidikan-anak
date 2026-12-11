@@ -14,6 +14,7 @@ use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\OrangTua\DashboardController as OrangTuaDashboardController;
 use App\Http\Controllers\OrangTua\NilaiController as OrangTuaNilaiController;
 use App\Http\Controllers\OrangTua\PengajuanIzinController;
+use App\Http\Controllers\OrangTua\PresensiController as OrangTuaPresensiController;
 use App\Http\Controllers\PengumumanController;
 use App\Models\PengajuanIzin;
 use App\Models\Siswa;
@@ -116,6 +117,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/pengajuan-izin', [PengajuanIzinController::class, 'store'])->name('pengajuan-izin.store');
         Route::get('/nilai', [OrangTuaNilaiController::class, 'index'])->name('nilai.index');
         Route::get('/nilai/{siswa}', [OrangTuaNilaiController::class, 'show'])->name('nilai.show');
+        Route::get('/presensi', [OrangTuaPresensiController::class, 'index'])->name('presensi.index');
+        Route::get('/presensi/{siswa}', [OrangTuaPresensiController::class, 'show'])->name('presensi.show');
     });
 
     // --- Shared ---
@@ -124,6 +127,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/jadwal/{jadwal}', [JadwalController::class, 'destroy'])->middleware('role:admin')->name('jadwal.destroy');
 
     Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
-    Route::post('/pengumuman', [PengumumanController::class, 'store'])->name('pengumuman.store');
-    Route::patch('/pengumuman/{pengumuman}/toggle', [PengumumanController::class, 'toggleStatus'])->name('pengumuman.toggle');
+    Route::post('/pengumuman', [PengumumanController::class, 'store'])->middleware('role:guru')->name('pengumuman.store');
+    Route::patch('/pengumuman/{pengumuman}/toggle', [PengumumanController::class, 'toggleStatus'])->middleware('role:guru')->name('pengumuman.toggle');
 });

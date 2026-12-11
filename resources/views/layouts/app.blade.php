@@ -57,7 +57,8 @@
         $menuItems = [
             ['route' => 'orang-tua.dashboard', 'label' => 'Dashboard', 'icon' => ''],
             ['route' => 'orang-tua.pengajuan-izin.index', 'label' => 'Pengajuan Izin', 'icon' => ''],
-            ['route' => 'orang-tua.nilai.index', 'label' => 'Nilai & Presensi', 'icon' => ''],
+            ['route' => 'orang-tua.nilai.index', 'label' => 'Nilai', 'icon' => '', 'prefix' => ['orang-tua.nilai']],
+            ['route' => 'orang-tua.presensi.index', 'label' => 'Presensi', 'icon' => '', 'prefix' => ['orang-tua.presensi']],
             ['route' => 'jadwal.index', 'label' => 'Jadwal Pelajaran', 'icon' => ''],
             ['route' => 'pengumuman.index', 'label' => 'Pengumuman', 'icon' => ''],
         ];

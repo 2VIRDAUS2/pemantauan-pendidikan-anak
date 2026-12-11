@@ -3,11 +3,14 @@
 @section('title', 'Pengumuman')
 
 @section('content')
+@php
+    $canManage = auth()->user()->isGuru() || auth()->user()->isAdmin();
+@endphp
 <div class="space-y-6">
 
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Pengumuman</h1>
-        <p class="text-gray-500 mt-1">{{ auth()->user()->isGuru() ? 'Buat dan kelola pengumuman untuk siswa dan orang tua.' : 'Lihat pengumuman terbaru dari sekolah.' }}</p>
+        <p class="text-gray-500 mt-1">{{ $canManage ? 'Buat dan kelola pengumuman untuk siswa dan orang tua.' : 'Lihat pengumuman terbaru dari sekolah.' }}</p>
     </div>
 
     @if(session('success'))
@@ -19,7 +22,7 @@
     </div>
     @endif
 
-    @if(auth()->user()->isGuru())
+    @if($canManage)
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <div class="flex items-center gap-3 mb-6">
             <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
@@ -55,8 +58,8 @@
                         <select name="target_kelas" id="target_kelas"
                             class="w-full rounded-xl border-gray-200 border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-white transition-colors">
                             <option value="">Semua Kelas</option>
-                            @foreach(range(1, 6) as $k)
-                                <option value="{{ $k }}">Kelas {{ $k }}</option>
+                            @foreach($kelasList as $kelas)
+                                <option value="{{ $kelas->tingkat }}">Kelas {{ $kelas->tingkat }} · Angkatan {{ $kelas->tahun_angkatan }}</option>
                             @endforeach
                         </select>
                         @error('target_kelas')
@@ -114,7 +117,7 @@
                             </div>
                         </div>
 
-                        @if(auth()->user()->isGuru())
+                        @if($canManage)
                         <div class="flex-shrink-0">
                             <form method="POST" action="{{ route('pengumuman.toggle', $pengumuman) }}">
                                 @csrf

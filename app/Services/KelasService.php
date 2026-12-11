@@ -31,7 +31,10 @@ class KelasService
                 && isset($data['tingkat'])
                 && (int) $data['tingkat'] !== $tingkatLama
             ) {
-                $kelas->siswas()->update(['kelas' => (string) $kelas->tingkat]);
+                $tingkatBaru = (string) $kelas->tingkat;
+                $kelas->siswas()->update(['kelas' => $tingkatBaru]);
+                // Jaga kolom legacy jadwal tetap sinkron dengan angkatan.
+                $kelas->jadwalPelajarans()->update(['kelas' => $tingkatBaru]);
             }
         });
 
@@ -106,6 +109,8 @@ class KelasService
                         'tingkat' => 6,
                         'status' => StatusKelas::LULUS,
                     ]);
+                    $kelas->siswas()->update(['kelas' => '6']);
+                    $kelas->jadwalPelajarans()->update(['kelas' => '6']);
                     $lulus++;
 
                     continue;
@@ -114,6 +119,7 @@ class KelasService
                 $tingkatBaru = $tingkatLama + 1;
                 $kelas->update(['tingkat' => $tingkatBaru]);
                 $kelas->siswas()->update(['kelas' => (string) $tingkatBaru]);
+                $kelas->jadwalPelajarans()->update(['kelas' => (string) $tingkatBaru]);
                 $naik++;
             }
 

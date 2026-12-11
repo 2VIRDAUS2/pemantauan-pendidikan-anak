@@ -61,10 +61,6 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse($siswas as $siswa)
-                            @php
-                                $presensi = $siswa->presensis->first();
-                                $statusSaatIni = $presensi->status ?? 'alpha';
-                            @endphp
                             <tr class="hover:bg-gray-50/50 transition">
                                 <td class="px-5 py-4 text-gray-400 font-medium">{{ $loop->iteration }}</td>
                                 <td class="px-5 py-4 text-gray-600 font-mono text-xs">{{ $siswa->nisn }}</td>
@@ -73,22 +69,19 @@
                                 </td>
                                 @foreach(['hadir', 'izin', 'sakit', 'alpha'] as $opt)
                                 <td class="px-5 py-4 text-center">
-                                    <label class="inline-flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition-all duration-150
-                                        {{ $statusSaatIni === $opt
-                                            ? ($opt === 'hadir' ? 'bg-emerald-100 ring-2 ring-emerald-400' : ($opt === 'izin' ? 'bg-yellow-100 ring-2 ring-yellow-400' : ($opt === 'sakit' ? 'bg-blue-100 ring-2 ring-blue-400' : 'bg-red-100 ring-2 ring-red-400')))
-                                            : 'bg-gray-50 hover:bg-gray-100 ring-1 ring-gray-200' }}">
+                                    <label class="presensi-opt presensi-{{ $opt }} inline-flex items-center justify-center w-8 h-8 rounded-full cursor-pointer transition-all duration-150">
                                         <input type="radio" name="presensi[{{ $siswa->id }}][status]" value="{{ $opt }}"
-                                            {{ $statusSaatIni === $opt ? 'checked' : '' }}
+                                            {{ ($siswa->presensis->first()->status ?? 'alpha') === $opt ? 'checked' : '' }}
                                             class="sr-only"
                                             {{ $tanggal !== now()->toDateString() && $tanggal > now()->toDateString() ? 'disabled' : '' }}>
                                         @if($opt === 'hadir')
-                                            <svg class="w-5 h-5 {{ $statusSaatIni === $opt ? 'text-emerald-600' : 'text-gray-300' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                            <svg class="presensi-icon w-5 h-5 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                                         @elseif($opt === 'izin')
-                                            <span class="text-sm {{ $statusSaatIni === $opt ? 'text-yellow-600 font-bold' : 'text-gray-300 font-semibold' }}">I</span>
+                                            <span class="presensi-icon text-sm transition-colors">I</span>
                                         @elseif($opt === 'sakit')
-                                            <span class="text-sm {{ $statusSaatIni === $opt ? 'text-blue-600 font-bold' : 'text-gray-300 font-semibold' }}">S</span>
+                                            <span class="presensi-icon text-sm transition-colors">S</span>
                                         @else
-                                            <span class="text-sm {{ $statusSaatIni === $opt ? 'text-red-600 font-bold' : 'text-gray-300 font-semibold' }}">A</span>
+                                            <span class="presensi-icon text-sm transition-colors">A</span>
                                         @endif
                                     </label>
                                 </td>
@@ -118,3 +111,35 @@
     </form>
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .presensi-opt {
+        background: #f9fafb;
+        box-shadow: inset 0 0 0 1px #e5e7eb;
+    }
+    .presensi-opt:hover {
+        background: #f3f4f6;
+    }
+    .presensi-opt:has(input:focus-visible) {
+        outline: 2px solid #6366f1;
+        outline-offset: 2px;
+    }
+    .presensi-opt .presensi-icon {
+        color: #d1d5db;
+        font-weight: 600;
+    }
+    .presensi-opt:has(input:checked) {
+        background: var(--presensi-bg);
+        box-shadow: 0 0 0 2px var(--presensi-ring);
+    }
+    .presensi-opt:has(input:checked) .presensi-icon {
+        color: var(--presensi-fg);
+        font-weight: 700;
+    }
+    .presensi-hadir { --presensi-bg: #d1fae5; --presensi-ring: #34d399; --presensi-fg: #059669; }
+    .presensi-izin { --presensi-bg: #fef3c7; --presensi-ring: #fbbf24; --presensi-fg: #d97706; }
+    .presensi-sakit { --presensi-bg: #dbeafe; --presensi-ring: #60a5fa; --presensi-fg: #2563eb; }
+    .presensi-alpha { --presensi-bg: #fee2e2; --presensi-ring: #f87171; --presensi-fg: #dc2626; }
+</style>
+@endpush
